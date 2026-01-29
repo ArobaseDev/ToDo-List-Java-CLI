@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Optional;
 import java.util.UUID;
+import com.arodev.todo.dto.TaskUpdateData;
 
 public class TaskService {
     private List<Task> tasks;
@@ -28,7 +29,7 @@ public class TaskService {
     }
 
     public void removeTaskById(UUID id) {
-        tasks.removeIf(task -> task.getId() == id);
+        tasks.removeIf(task -> task.getId().equals(id));
     }
 
     public List<Task> getTasksByPriority(Priority priority) {
@@ -69,7 +70,7 @@ public class TaskService {
 
     public Optional<Task> getTaskById(UUID id) {
         return tasks.stream()
-                .filter(task -> task.getId() == id)
+                .filter(task -> task.getId().equals(id))
                 .findFirst();
     }
 
@@ -81,6 +82,18 @@ public class TaskService {
             })
             .orElse(false);
     }
+
+    public boolean updateTask(UUID taskId, TaskUpdateData data) {
+        return getTaskById(taskId)
+                .map(existingTask -> {
+                    existingTask.setTitle(data.getTitle());
+                    existingTask.setDescription(data.getDescription());
+                    existingTask.setPriority(data.getPriority());
+                    return true;
+                })
+                .orElse(false);
+    }
+
 
     public Task createTask(String title, String description) {
         Task task = new Task(title, description);
